@@ -1,0 +1,1285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow | Smart Student Planner</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+:root{
+    --bg:#0b1020;
+    --panel:#141b2d;
+    --card:#192238;
+    --text:#f4f6ff;
+    --muted:#929db5;
+    --accent:#8b75ff;
+    --border:#29334c;
+    --green:#35d6a0;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:.3s;
+}
+
+body.light{
+    --bg:#f2f4fa;
+    --panel:#ffffff;
+    --card:#ffffff;
+    --text:#182039;
+    --muted:#68738a;
+    --border:#e1e5ef;
+}
+
+.layout{
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar{
+    width:245px;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:28px 18px;
+    position:fixed;
+    top:0;
+    bottom:0;
+    z-index:10;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:800;
+    margin-bottom:42px;
+    color:var(--text);
+}
+
+.logo span{color:var(--accent)}
+
+.nav-title{
+    font-size:11px;
+    color:var(--muted);
+    margin:24px 12px 12px;
+    letter-spacing:2px;
+}
+
+.nav-link{
+    display:flex;
+    gap:13px;
+    align-items:center;
+    padding:14px 13px;
+    border-radius:12px;
+    color:var(--muted);
+    cursor:pointer;
+    margin-bottom:5px;
+    transition:.25s;
+}
+
+.nav-link:hover,.nav-link.active{
+    background:#8b75ff20;
+    color:var(--accent);
+}
+
+.main{
+    margin-left:245px;
+    width:calc(100% - 245px);
+    padding:30px 38px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:35px;
+    gap:15px;
+}
+
+.topbar h2{font-size:24px}
+
+.topbar p{
+    color:var(--muted);
+    margin-top:6px;
+    font-size:13px;
+}
+
+.actions{
+    display:flex;
+    gap:12px;
+    align-items:center;
+}
+
+.icon-btn{
+    width:42px;
+    height:42px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--text);
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.primary{
+    background:var(--accent);
+    border:0;
+    color:white;
+    padding:13px 18px;
+    border-radius:11px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+
+.section{display:none;animation:fade .35s}
+.section.active{display:block}
+
+@keyframes fade{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+.welcome{
+    background:linear-gradient(115deg,#5141b9,#8b75ff,#bd74ef);
+    border-radius:20px;
+    padding:30px;
+    margin-bottom:25px;
+    position:relative;
+    overflow:hidden;
+}
+
+.welcome h1{font-size:26px;margin-bottom:12px}
+.welcome p{font-size:14px;opacity:.9;line-height:1.7}
+.welcome .emoji{
+    position:absolute;
+    right:50px;
+    top:15px;
+    font-size:90px;
+    opacity:.3;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:22px;
+    border-radius:17px;
+    transition:.25s;
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    border-color:var(--accent);
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-icon{
+    width:40px;
+    height:40px;
+    background:#8b75ff20;
+    color:var(--accent);
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+}
+
+.stat-number{
+    font-size:29px;
+    font-weight:800;
+    margin:18px 0 7px;
+}
+
+.stat-bottom{font-size:12px;color:var(--muted)}
+
+.content-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:20px;
+    margin-bottom:22px;
+}
+
+.card-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.card-title h3{font-size:16px}
+.card-title span{font-size:12px;color:var(--muted)}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 0;
+    border-bottom:1px solid var(--border);
+    gap:10px;
+}
+
+.task:last-child{border:0}
+
+.task-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.task-check{
+    width:19px;
+    height:19px;
+    accent-color:var(--accent);
+    cursor:pointer;
+}
+
+.task-name{font-size:13px;font-weight:600}
+.task-sub{font-size:11px;color:var(--muted);margin-top:5px}
+
+.completed .task-name{
+    text-decoration:line-through;
+    opacity:.5;
+}
+
+.tag{
+    font-size:10px;
+    padding:6px 9px;
+    border-radius:20px;
+    background:#8b75ff22;
+    color:var(--accent);
+}
+
+.progress-circle{
+    width:135px;
+    height:135px;
+    border-radius:50%;
+    margin:15px auto;
+    display:grid;
+    place-items:center;
+    background:conic-gradient(var(--accent) 0%,#29334c 0);
+    position:relative;
+}
+
+.progress-circle::before{
+    content:"";
+    position:absolute;
+    width:108px;
+    height:108px;
+    background:var(--card);
+    border-radius:50%;
+}
+
+.progress-value{
+    z-index:1;
+    font-size:25px;
+    font-weight:800;
+}
+
+.progress-label{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+}
+
+.timer-box{
+    text-align:center;
+    padding:35px 20px;
+}
+
+.timer{
+    font-size:65px;
+    font-weight:800;
+    letter-spacing:3px;
+    margin:25px 0;
+}
+
+.timer-controls{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.timer-info{color:var(--muted);font-size:13px}
+
+input,textarea,select{
+    width:100%;
+    background:var(--bg);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:13px;
+    border-radius:10px;
+    outline:none;
+    margin:8px 0 15px;
+}
+
+input:focus,textarea:focus,select:focus{
+    border-color:var(--accent);
+}
+
+label{font-size:12px;color:var(--muted)}
+
+.form-card{max-width:600px}
+
+.form-card h3{margin-bottom:20px}
+
+.notes-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:15px;
+}
+
+.note{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:20px;
+    border-radius:15px;
+    min-height:130px;
+}
+
+.note h4{margin-bottom:12px}
+.note p{color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
+
+.delete{
+    background:#ff5b7020;
+    color:#ff7185;
+    border:0;
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.empty{
+    text-align:center;
+    color:var(--muted);
+    padding:30px;
+    font-size:13px;
+}
+
+.chart-box{height:270px;position:relative}
+
+.toast{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:var(--accent);
+    color:white;
+    padding:14px 22px;
+    border-radius:12px;
+    opacity:0;
+    transform:translateY(20px);
+    transition:.3s;
+    z-index:100;
+    pointer-events:none;
+}
+
+.toast.show{opacity:1;transform:translateY(0)}
+
+.mobile-menu{display:none}
+
+@media(max-width:1050px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:750px){
+    .sidebar{
+        width:245px;
+        transform:translateX(-100%);
+        transition:.3s;
+    }
+    .sidebar.open{transform:translateX(0)}
+    .main{
+        margin-left:0;
+        width:100%;
+        padding:20px 15px;
+    }
+    .mobile-menu{display:inline-block}
+    .content-grid{grid-template-columns:1fr}
+    .welcome .emoji{right:10px;font-size:65px}
+    .welcome h1{font-size:21px}
+    .timer{font-size:48px}
+}
+
+@media(max-width:420px){
+    .stats{grid-template-columns:1fr 1fr;gap:10px}
+    .card{padding:15px}
+    .stat-number{font-size:23px}
+    .topbar h2{font-size:19px}
+    .topbar p{font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo">Study<span>Flow.</span></div>
+
+    <div class="nav-title">WORKSPACE</div>
+
+    <div class="nav-link active" onclick="showPage('dashboard',this)">
+        <i class="fa-solid fa-house"></i> Dashboard
+    </div>
+
+    <div class="nav-link" onclick="showPage('tasks',this)">
+        <i class="fa-solid fa-list-check"></i> My Tasks
+    </div>
+
+    <div class="nav-link" onclick="showPage('timetable',this)">
+        <i class="fa-solid fa-calendar-days"></i> Timetable
+    </div>
+
+    <div class="nav-link" onclick="showPage('timer',this)">
+        <i class="fa-solid fa-stopwatch"></i> Focus Timer
+    </div>
+
+    <div class="nav-title">PERSONAL</div>
+
+    <div class="nav-link" onclick="showPage('analytics',this)">
+        <i class="fa-solid fa-chart-line"></i> Analytics
+    </div>
+
+    <div class="nav-link" onclick="showPage('notes',this)">
+        <i class="fa-solid fa-book"></i> My Notes
+    </div>
+
+    <div class="nav-link" onclick="showPage('goals',this)">
+        <i class="fa-solid fa-bullseye"></i> Study Goals
+    </div>
+
+    <div class="nav-title">SETTINGS</div>
+
+    <div class="nav-link" onclick="toggleTheme()">
+        <i class="fa-solid fa-circle-half-stroke"></i> Toggle Theme
+    </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+        <button class="icon-btn mobile-menu" onclick="toggleMenu()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="todayDate"></p>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="icon-btn" onclick="toggleTheme()" title="Theme">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+        <button class="primary" onclick="showPage('tasks')">
+            <i class="fa-solid fa-plus"></i> New Task
+        </button>
+    </div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="section active">
+
+<div class="welcome">
+    <div class="emoji">🎓</div>
+    <h1>Welcome back, Student! 👋</h1>
+    <p>Your future is created by what you do today.<br>
+    Stay focused, keep learning and achieve your goals!</p>
+</div>
+
+<div class="stats">
+
+<div class="card">
+    <div class="stat-top">Total Tasks <div class="stat-icon"><i class="fa-solid fa-list"></i></div></div>
+    <div class="stat-number" id="totalTasks">0</div>
+    <div class="stat-bottom">All study tasks</div>
+</div>
+
+<div class="card">
+    <div class="stat-top">Completed <div class="stat-icon"><i class="fa-solid fa-check"></i></div></div>
+    <div class="stat-number" id="completedTasks">0</div>
+    <div class="stat-bottom">Tasks finished</div>
+</div>
+
+<div class="card">
+    <div class="stat-top">Pending <div class="stat-icon"><i class="fa-solid fa-clock"></i></div></div>
+    <div class="stat-number" id="pendingTasks">0</div>
+    <div class="stat-bottom">Tasks remaining</div>
+</div>
+
+<div class="card">
+    <div class="stat-top">Study Sessions <div class="stat-icon"><i class="fa-solid fa-fire"></i></div></div>
+    <div class="stat-number" id="sessions">0</div>
+    <div class="stat-bottom">Completed focus sessions</div>
+</div>
+
+</div>
+
+<div class="content-grid">
+
+<div class="card">
+    <div class="card-title">
+        <h3>Today's Tasks</h3>
+        <span>Task overview</span>
+    </div>
+    <div id="dashboardTasks"></div>
+</div>
+
+<div class="card">
+    <div class="card-title">
+        <h3>Daily Progress</h3>
+        <span>Completion</span>
+    </div>
+
+    <div class="progress-circle" id="progressCircle">
+        <span class="progress-value" id="progressValue">0%</span>
+    </div>
+    <div class="progress-label">Your daily achievement</div>
+</div>
+
+</div>
+
+<div class="card">
+    <div class="card-title">
+        <h3>Weekly Study Activity</h3>
+        <span>Last 7 days</span>
+    </div>
+    <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+</div>
+
+</section>
+
+<!-- TASKS -->
+
+<section id="tasks" class="section">
+
+<div class="card form-card">
+    <h3><i class="fa-solid fa-plus"></i> Add New Study Task</h3>
+
+    <label>Task Name</label>
+    <input id="taskInput" placeholder="Example: Complete Mathematics chapter">
+
+    <label>Subject</label>
+    <select id="taskSubject">
+        <option>Mathematics</option>
+        <option>Computer Science</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>English</option>
+        <option>Other</option>
+    </select>
+
+    <label>Priority</label>
+    <select id="taskPriority">
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+    </select>
+
+    <label>Due Date</label>
+    <input type="date" id="taskDate">
+
+    <button class="primary" onclick="addTask()">Create Task</button>
+</div>
+
+<br>
+
+<div class="card">
+    <div class="card-title">
+        <h3>All Tasks</h3>
+        <span id="taskCount">0 tasks</span>
+    </div>
+    <div id="allTasks"></div>
+</div>
+
+</section>
+
+<!-- TIMETABLE -->
+
+<section id="timetable" class="section">
+
+<div class="card form-card">
+    <h3>Create Study Schedule</h3>
+
+    <label>Subject / Activity</label>
+    <input id="scheduleName" placeholder="Example: Mathematics">
+
+    <label>Start Time</label>
+    <input type="time" id="scheduleTime">
+
+    <label>Day</label>
+    <select id="scheduleDay">
+        <option>Monday</option>
+        <option>Tuesday</option>
+        <option>Wednesday</option>
+        <option>Thursday</option>
+        <option>Friday</option>
+        <option>Saturday</option>
+        <option>Sunday</option>
+    </select>
+
+    <button class="primary" onclick="addSchedule()">Add Schedule</button>
+</div>
+
+<br>
+
+<div class="card">
+    <div class="card-title"><h3>My Timetable</h3></div>
+    <div id="scheduleList"></div>
+</div>
+
+</section>
+
+<!-- TIMER -->
+
+<section id="timer" class="section">
+
+<div class="card timer-box">
+    <h3>🍅 Pomodoro Focus Session</h3>
+    <p class="timer-info" id="timerMode">Time to focus on your studies!</p>
+
+    <div class="timer" id="timerDisplay">25:00</div>
+
+    <div class="timer-controls">
+        <button class="primary" onclick="startTimer()" id="startBtn">
+            <i class="fa-solid fa-play"></i> Start
+        </button>
+        <button class="icon-btn" onclick="pauseTimer()">
+            <i class="fa-solid fa-pause"></i>
+        </button>
+        <button class="icon-btn" onclick="resetTimer()">
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+    </div>
+
+    <br><br>
+    <p class="timer-info">25 minutes study • 5 minutes break</p>
+    <br>
+    <div class="tag">Focus is the key to success</div>
+</div>
+
+</section>
+
+<!-- ANALYTICS -->
+
+<section id="analytics" class="section">
+
+<div class="stats">
+    <div class="card">
+        <div class="stat-top">Completion Rate</div>
+        <div class="stat-number" id="analyticsRate">0%</div>
+    </div>
+    <div class="card">
+        <div class="stat-top">Finished Tasks</div>
+        <div class="stat-number" id="analyticsCompleted">0</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title"><h3>Task Performance</h3></div>
+    <div class="chart-box"><canvas id="taskChart"></canvas></div>
+</div>
+
+<br>
+
+<div class="card">
+    <div class="card-title"><h3>Weekly Study Activity</h3></div>
+    <div class="chart-box"><canvas id="analyticsChart"></canvas></div>
+</div>
+
+</section>
+
+<!-- NOTES -->
+
+<section id="notes" class="section">
+
+<div class="card form-card">
+    <h3><i class="fa-solid fa-pen"></i> Create Study Note</h3>
+
+    <label>Note Title</label>
+    <input id="noteTitle" placeholder="Enter note title">
+
+    <label>Note Content</label>
+    <textarea id="noteContent" rows="5" placeholder="Write your important notes..."></textarea>
+
+    <button class="primary" onclick="addNote()">Save Note</button>
+</div>
+
+<br>
+
+<div class="notes-grid" id="notesList"></div>
+
+</section>
+
+<!-- GOALS -->
+
+<section id="goals" class="section">
+
+<div class="card form-card">
+    <h3>🎯 Set Your Study Goal</h3>
+
+    <label>Goal Name</label>
+    <input id="goalName" placeholder="Example: Complete Java Programming">
+
+    <label>Target Date</label>
+    <input type="date" id="goalDate">
+
+    <button class="primary" onclick="addGoal()">Create Goal</button>
+</div>
+
+<br>
+
+<div class="card">
+    <div class="card-title"><h3>My Goals</h3></div>
+    <div id="goalsList"></div>
+</div>
+
+</section>
+
+<footer style="text-align:center;padding:35px 0;color:var(--muted);font-size:12px">
+    © 2026 StudyFlow. Designed for better learning. 💜
+</footer>
+
+</main>
+</div>
+
+<div class="toast" id="toast">Success!</div>
+
+<script>
+
+// STORAGE
+
+let tasks=JSON.parse(localStorage.getItem('sf_tasks')||'[]');
+let notes=JSON.parse(localStorage.getItem('sf_notes')||'[]');
+let schedules=JSON.parse(localStorage.getItem('sf_schedules')||'[]');
+let goals=JSON.parse(localStorage.getItem('sf_goals')||'[]');
+let sessions=Number(localStorage.getItem('sf_sessions')||0);
+let studyDays=JSON.parse(localStorage.getItem('sf_days')||'{}');
+
+function save(){
+    localStorage.setItem('sf_tasks',JSON.stringify(tasks));
+    localStorage.setItem('sf_notes',JSON.stringify(notes));
+    localStorage.setItem('sf_schedules',JSON.stringify(schedules));
+    localStorage.setItem('sf_goals',JSON.stringify(goals));
+    localStorage.setItem('sf_sessions',sessions);
+    localStorage.setItem('sf_days',JSON.stringify(studyDays));
+}
+
+function notify(message){
+    const toast=document.getElementById('toast');
+    toast.textContent=message;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),2300);
+}
+
+// NAVIGATION
+
+const pageNames={
+    dashboard:'Dashboard',
+    tasks:'My Tasks',
+    timetable:'Timetable',
+    timer:'Focus Timer',
+    analytics:'Study Analytics',
+    notes:'My Notes',
+    goals:'Study Goals'
+};
+
+function showPage(page,element){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(page).classList.add('active');
+
+    document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+
+    if(element) element.classList.add('active');
+    else{
+        document.querySelectorAll('.nav-link').forEach(n=>{
+            if(n.getAttribute('onclick')?.includes("'"+page+"'")) n.classList.add('active');
+        });
+    }
+
+    document.getElementById('pageTitle').textContent=pageNames[page];
+    document.getElementById('sidebar').classList.remove('open');
+
+    if(page==='analytics'){
+        setTimeout(renderCharts,100);
+    }
+}
+
+function toggleMenu(){
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleTheme(){
+    document.body.classList.toggle('light');
+    localStorage.setItem('sf_theme',document.body.classList.contains('light')?'light':'dark');
+    renderCharts();
+}
+
+if(localStorage.getItem('sf_theme')==='light'){
+    document.body.classList.add('light');
+}
+
+// TASK MANAGEMENT
+
+function addTask(){
+    const name=document.getElementById('taskInput').value.trim();
+
+    if(!name){
+        notify('Please enter a task name!');
+        return;
+    }
+
+    tasks.push({
+        id:Date.now(),
+        name,
+        subject:document.getElementById('taskSubject').value,
+        priority:document.getElementById('taskPriority').value,
+        date:document.getElementById('taskDate').value,
+        done:false
+    });
+
+    save();
+    document.getElementById('taskInput').value='';
+    render();
+    notify('Task created successfully!');
+}
+
+function toggleTask(id){
+    const task=tasks.find(t=>t.id===id);
+    if(!task)return;
+
+    task.done=!task.done;
+    save();
+    render();
+}
+
+function deleteTask(id){
+    if(!confirm('Delete this task?'))return;
+    tasks=tasks.filter(t=>t.id!==id);
+    save();
+    render();
+    notify('Task deleted');
+}
+
+function taskHTML(t){
+    return `
+    <div class="task ${t.done?'completed':''}">
+        <div class="task-left">
+            <input type="checkbox" class="task-check"
+            ${t.done?'checked':''}
+            onchange="toggleTask(${t.id})">
+
+            <div>
+                <div class="task-name">${escapeHTML(t.name)}</div>
+                <div class="task-sub">${escapeHTML(t.subject)} • ${t.date||'No deadline'}</div>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+            <span class="tag">${escapeHTML(t.priority)}</span>
+            <button class="delete" onclick="deleteTask(${t.id})">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </div>
+    </div>`;
+}
+
+// HTML SAFETY
+
+function escapeHTML(value){
+    return String(value).replace(/[&<>"']/g,c=>({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    })[c]);
+}
+
+// DASHBOARD
+
+function render(){
+    const total=tasks.length;
+    const completed=tasks.filter(t=>t.done).length;
+    const pending=total-completed;
+    const percent=total?Math.round(completed/total*100):0;
+
+    document.getElementById('totalTasks').textContent=total;
+    document.getElementById('completedTasks').textContent=completed;
+    document.getElementById('pendingTasks').textContent=pending;
+    document.getElementById('sessions').textContent=sessions;
+
+    document.getElementById('progressValue').textContent=percent+'%';
+    document.getElementById('progressCircle').style.background=
+        `conic-gradient(var(--accent) ${percent}%,#29334c 0)`;
+
+    const today=new Date().toISOString().slice(0,10);
+    const todayTasks=tasks.filter(t=>!t.date||t.date===today);
+
+    document.getElementById('dashboardTasks').innerHTML=
+        todayTasks.length?todayTasks.slice(0,5).map(taskHTML).join(''):
+        '<div class="empty">No tasks for today. Enjoy your day! 🎉</div>';
+
+    document.getElementById('allTasks').innerHTML=
+        tasks.length?tasks.map(taskHTML).join(''):
+        '<div class="empty">No tasks yet. Create your first task!</div>';
+
+    document.getElementById('taskCount').textContent=total+' tasks';
+
+    document.getElementById('analyticsRate').textContent=percent+'%';
+    document.getElementById('analyticsCompleted').textContent=completed;
+
+    renderSchedules();
+    renderNotes();
+    renderGoals();
+    renderCharts();
+}
+
+// TIMETABLE
+
+function addSchedule(){
+    const name=document.getElementById('scheduleName').value.trim();
+    const time=document.getElementById('scheduleTime').value;
+    const day=document.getElementById('scheduleDay').value;
+
+    if(!name||!time){
+        notify('Fill all schedule details!');
+        return;
+    }
+
+    schedules.push({id:Date.now(),name,time,day});
+    save();
+    document.getElementById('scheduleName').value='';
+    renderSchedules();
+    notify('Schedule added!');
+}
+
+function deleteSchedule(id){
+    schedules=schedules.filter(s=>s.id!==id);
+    save();
+    renderSchedules();
+}
+
+function renderSchedules(){
+    const list=document.getElementById('scheduleList');
+
+    if(!schedules.length){
+        list.innerHTML='<div class="empty">No schedule added yet.</div>';
+        return;
+    }
+
+    list.innerHTML=schedules
+    .slice()
+    .sort((a,b)=>a.time.localeCompare(b.time))
+    .map(s=>`
+    <div class="task">
+        <div>
+            <div class="task-name">${escapeHTML(s.name)}</div>
+            <div class="task-sub">${escapeHTML(s.day)}</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+            <span class="tag">${escapeHTML(s.time)}</span>
+            <button class="delete" onclick="deleteSchedule(${s.id})">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </div>
+    </div>`).join('');
+}
+
+// POMODORO TIMER
+
+let seconds=1500;
+let timerInterval=null;
+let mode='focus';
+
+function updateTimer(){
+    const min=String(Math.floor(seconds/60)).padStart(2,'0');
+    const sec=String(seconds%60).padStart(2,'0');
+    document.getElementById('timerDisplay').textContent=min+':'+sec;
+    document.title=min+':'+sec+' | StudyFlow';
+}
+
+function startTimer(){
+    if(timerInterval)return;
+
+    timerInterval=setInterval(()=>{
+        if(seconds>0){
+            seconds--;
+            updateTimer();
+        }else{
+            clearInterval(timerInterval);
+            timerInterval=null;
+
+            if(mode==='focus'){
+                sessions++;
+                studyDays[new Date().toISOString().slice(0,10)]=
+                    (studyDays[new Date().toISOString().slice(0,10)]||0)+1;
+                save();
+                mode='break';
+                seconds=300;
+                notify('Focus session complete! Take a break 🎉');
+            }else{
+                mode='focus';
+                seconds=1500;
+                notify('Break completed! Back to study 💪');
+            }
+
+            document.getElementById('timerMode').textContent=
+                mode==='focus'?'Time to focus on your studies!':'Relax and refresh yourself!';
+            updateTimer();
+            render();
+        }
+    },1000);
+}
+
+function pauseTimer(){
+    clearInterval(timerInterval);
+    timerInterval=null;
+}
+
+function resetTimer(){
+    pauseTimer();
+    mode='focus';
+    seconds=1500;
+    document.getElementById('timerMode').textContent='Time to focus on your studies!';
+    updateTimer();
+}
+
+// NOTES
+
+function addNote(){
+    const title=document.getElementById('noteTitle').value.trim();
+    const content=document.getElementById('noteContent').value.trim();
+
+    if(!title||!content){
+        notify('Enter note title and content!');
+        return;
+    }
+
+    notes.push({id:Date.now(),title,content});
+    save();
+
+    document.getElementById('noteTitle').value='';
+    document.getElementById('noteContent').value='';
+
+    renderNotes();
+    notify('Note saved!');
+}
+
+function deleteNote(id){
+    notes=notes.filter(n=>n.id!==id);
+    save();
+    renderNotes();
+}
+
+function renderNotes(){
+    document.getElementById('notesList').innerHTML=
+    notes.length?notes.map(n=>`
+    <div class="note">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+            <h4>${escapeHTML(n.title)}</h4>
+            <button class="delete" onclick="deleteNote(${n.id})">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </div>
+        <p>${escapeHTML(n.content)}</p>
+    </div>`).join(''):
+    '<div class="empty">No notes available. Create your first note!</div>';
+}
+
+// GOALS
+
+function addGoal(){
+    const name=document.getElementById('goalName').value.trim();
+    const date=document.getElementById('goalDate').value;
+
+    if(!name){
+        notify('Enter your goal!');
+        return;
+    }
+
+    goals.push({id:Date.now(),name,date,done:false});
+    save();
+
+    document.getElementById('goalName').value='';
+    renderGoals();
+    notify('Goal created!');
+}
+
+function toggleGoal(id){
+    const goal=goals.find(g=>g.id===id);
+    if(!goal)return;
+    goal.done=!goal.done;
+    save();
+    renderGoals();
+}
+
+function deleteGoal(id){
+    goals=goals.filter(g=>g.id!==id);
+    save();
+    renderGoals();
+}
+
+function renderGoals(){
+    document.getElementById('goalsList').innerHTML=
+    goals.length?goals.map(g=>`
+    <div class="task ${g.done?'completed':''}">
+        <div class="task-left">
+            <input class="task-check" type="checkbox"
+            ${g.done?'checked':''}
+            onchange="toggleGoal(${g.id})">
+            <div>
+                <div class="task-name">${escapeHTML(g.name)}</div>
+                <div class="task-sub">Target: ${g.date||'Not specified'}</div>
+            </div>
+        </div>
+        <button class="delete" onclick="deleteGoal(${g.id})">
+            <i class="fa-solid fa-trash"></i>
+        </button>
+    </div>`).join(''):
+    '<div class="empty">No goals yet. Set your first goal!</div>';
+}
+
+// CHARTS
+
+let weeklyChart=null;
+let taskChart=null;
+let analyticsChart=null;
+
+function chartOptions(){
+    return {
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+            legend:{labels:{color:getComputedStyle(document.body).getPropertyValue('--muted')}}
+        },
+        scales:{
+            x:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted')},grid:{display:false}},
+            y:{beginAtZero:true,ticks:{precision:0,color:getComputedStyle(document.body).getPropertyValue('--muted')},grid:{color:getComputedStyle(document.body).getPropertyValue('--border')}}
+        }
+    };
+}
+
+function renderCharts(){
+    if(typeof Chart==='undefined')return;
+
+    const labels=[];
+    const values=[];
+
+    for(let i=6;i>=0;i--){
+        const d=new Date();
+        d.setDate(d.getDate()-i);
+        const key=d.toISOString().slice(0,10);
+        labels.push(d.toLocaleDateString('en',{weekday:'short'}));
+        values.push(studyDays[key]||0);
+    }
+
+    const weekly=document.getElementById('weeklyChart');
+    if(weekly){
+        if(weeklyChart)weeklyChart.destroy();
+
+        weeklyChart=new Chart(weekly,{
+            type:'bar',
+            data:{
+                labels,
+                datasets:[{
+                    label:'Study Sessions',
+                    data:values,
+                    backgroundColor:'#8b75ff',
+                    borderRadius:8
+                }]
+            },
+            options:chartOptions()
+        });
+    }
+
+    const taskCanvas=document.getElementById('taskChart');
+    if(taskCanvas&&document.getElementById('analytics').classList.contains('active')){
+        if(taskChart)taskChart.destroy();
+
+        taskChart=new Chart(taskCanvas,{
+            type:'doughnut',
+            data:{
+                labels:['Completed','Pending'],
+                datasets:[{
+                    data:[tasks.filter(t=>t.done).length,tasks.filter(t=>!t.done).length],
+                    backgroundColor:['#35d6a0','#8b75ff'],
+                    borderWidth:0
+                }]
+            },
+            options:{
+                responsive:true,
+                maintainAspectRatio:false
+            }
+        });
+    }
+
+    const analyticsCanvas=document.getElementById('analyticsChart');
+    if(analyticsCanvas&&document.getElementById('analytics').classList.contains('active')){
+        if(analyticsChart)analyticsChart.destroy();
+
+        analyticsChart=new Chart(analyticsCanvas,{
+            type:'line',
+            data:{
+                labels,
+                datasets:[{
+                    label:'Study Sessions',
+                    data:values,
+                    borderColor:'#8b75ff',
+                    backgroundColor:'#8b75ff30',
+                    fill:true,
+                    tension:.4
+                }]
+            },
+            options:chartOptions()
+        });
+    }
+}
+
+// DATE
+
+document.getElementById('todayDate').textContent=
+new Date().toLocaleDateString('en-US',{
+    weekday:'long',
+    year:'numeric',
+    month:'long',
+    day:'numeric'
+});
+
+// INITIALIZE
+
+render();
+updateTimer();
+
+</script>
+</body>
+</html>
